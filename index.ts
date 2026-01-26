@@ -10,6 +10,12 @@ declare global {
 
 declare const webkitAudioContext: typeof AudioContext
 
+/**
+ * Creates a cross-browser `AudioContext`.
+ * @param options - The options to pass to the `AudioContext` constructor.
+ * @returns An `AudioContext` instance.
+ * @throws An error if the `AudioContext` is not defined.
+ */
 function Context(options: AudioContextOptions = {}) {
   if (typeof AudioContext === "undefined") {
     if (typeof webkitAudioContext === "undefined") {
@@ -26,10 +32,20 @@ interface NavigatorWithAutoplayPolicy extends Navigator {
   getAutoplayPolicy: GetAudioPlayPolicy
 }
 
+/**
+ * Checks if the navigator has the `getAutoplayPolicy` method.
+ * @param navigator - The navigator object.
+ * @returns `true` if the navigator has the `getAutoplayPolicy` method, `false` otherwise.
+ */
 function isNavigatorWithAutoPlayPolicy(navigator: Navigator): navigator is NavigatorWithAutoplayPolicy {
   return navigator.getAutoplayPolicy !== undefined
 }
 
+/**
+ * Checks if an `AudioContext` is running.
+ * @param context - The `AudioContext` to check. If not provided, a new one will be created.
+ * @returns `true` if the `AudioContext` is running, `false` otherwise.
+ */
 function contextRuns(context?: AudioContext): boolean {
   if (context !== undefined) {
     return context.state === "running"
@@ -44,6 +60,11 @@ function contextRuns(context?: AudioContext): boolean {
   }
 }
 
+/**
+ * Checks if an `AudioContext` can be started.
+ * @param context - The `AudioContext` to check.
+ * @returns `true` if the `AudioContext` can be started, `false` otherwise.
+ */
 function check(context?: AudioContext) {
   if (context?.state === "running") {
     return true
@@ -60,10 +81,15 @@ function check(context?: AudioContext) {
 }
 
 /**
- * Starts an audio context without console warnings.
+ * Starts an `AudioContext` without console warnings. It's not always possible to start an `AudioContext`
+ * without a user gesture. This function will wait for a user gesture if necessary.
  *
+ * @param context - An optional `AudioContext` to start. If not provided, a new one will be created.
+ * @param contextOptions - The options to pass to the `AudioContext` constructor.
+ * @returns A promise that resolves with the started `AudioContext`.
  * @example
  * import { start } from "can-start-audio-context"
+ *
  * const ctx = await start(undefined, { latencyHint: "playback", sampleRate: 48_000 })
  * console.log(ctx.state) // "running"
  */
